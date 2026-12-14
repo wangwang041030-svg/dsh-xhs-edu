@@ -1,0 +1,4 @@
+- insert:
+    - id: xhs-edu
+      name: dsh-xhs-edu
+      config: {}
