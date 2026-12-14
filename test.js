@@ -48,3 +48,9 @@ test('档案馆肖像与圆桌对话匹配，WPS 多图引用独立',async()=>{
  assert.equal(xml.split('<p:pic>').length-1,7)
  assert(xml.includes('r:embed="rId4"'))
 })
+test('独立技能的编辑器、导出模块与示例一致',()=>{
+ const dir='skills/xhs-edu/'
+ assert.match(read(dir+'SKILL.md'),/name: xhs-edu/)
+ for(const f of ['editor.html','PORTRAITS.md','rules.json','layout.js','wps.js'])assert.ok(read(f)===read(dir+'assets/'+f))
+ assert.deepEqual(JSON.parse(read(dir+'assets/example.json')).cards,preview({}))
+})

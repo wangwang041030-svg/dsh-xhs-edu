@@ -1,0 +1,95 @@
+[
+  {
+    "id": "title",
+    "scope": "电商内容",
+    "action": "核对标题和正文，避免故意隐去关键条件制造误解。",
+    "pattern": "没想到|震惊|千万别|千万不要|绝对不要|不看后悔",
+    "url": "https://school.xiaohongshu.com/rule/detail/2569"
+  },
+  {
+    "id": "bait",
+    "scope": "电商内容",
+    "action": "封面兑现承诺，不用虚假按钮、无关热词或虚假奖励骗互动。",
+    "pattern": "点赞.{0,5}领取|评论区.{0,4}扣|双击解锁|互赞互粉|关注后.{0,3}发",
+    "url": "https://school.xiaohongshu.com/rule/detail/10127"
+  },
+  {
+    "id": "promise",
+    "scope": "商家和买手推广",
+    "action": "删去录取承诺和暗示能复制成功案例的说法，列明实际服务和限制。",
+    "pattern": "保过|包过|包录取|保录取|保上岸|保证.{0,6}(录取|上岸|入营|拿到)|(?:100%|百分百|稳进|必进|包进).{0,5}(录取|上岸|入营|985|211)|内部名额|稳上岸",
+    "url": "https://school.xiaohongshu.com/rule/detail/119719"
+  },
+  {
+    "id": "route",
+    "scope": "交易与推广",
+    "action": "核对站外交易、暗示留联系方式和私域引流。直接给出学习材料，交易仅用允许的站内功能。",
+    "pattern": "加我|加微|加v|加微信|微信号|v信|扫码进群|私信.{0,6}(领取|资料|发你|报价)|站外付款|主页.{0,3}联系",
+    "url": "https://school.xiaohongshu.com/rule/detail/119931"
+  },
+  {
+    "id": "copy",
+    "scope": "交易笔记",
+    "action": "检查旧稿。只换校名、封面、顺序或洗稿不足以构成新内容。补独立解读与新证据。",
+    "pattern": "洗稿|批量换校名|原样搬运",
+    "url": "https://school.xiaohongshu.com/rule/detail/10089"
+  },
+  {
+    "id": "ai",
+    "scope": "电商内容",
+    "action": "核对合成画面是否歪曲实际效果，录取截图不能用生成图冒充。",
+    "pattern": "伪造截图|生成.{0,6}(录取通知|拟录取|成绩单)",
+    "url": "https://school.xiaohongshu.com/rule/detail/10081"
+  },
+  {
+    "id": "identity",
+    "scope": "企业号与KOS",
+    "action": "逐条核实身份、职务、资质。没有凭据不得自称招生老师或冒充院校。",
+    "pattern": "官方授权|招生办内部|招生官|招生老师|独家内推",
+    "url": "https://ad.xiaohongshu.com/next_help/docs/69c1a398db68750fe77e40c026386649"
+  },
+  {
+    "id": "label",
+    "scope": "相应生成服务",
+    "action": "保留生成标识，按所用服务协议和发布界面核对声明。",
+    "pattern": "去除ai标识|删除ai标识|隐藏ai标识",
+    "url": "https://agree.xiaohongshu.com/h5/terms/ZXXY20230919004/-1/"
+  },
+  {
+    "id": "jobs",
+    "scope": "聚光广告",
+    "action": "教育培训广告避免承诺职位或薪酬。",
+    "pattern": "包就业|保证就业|保就业|保证月薪|毕业即高薪",
+    "url": "https://ad.xiaohongshu.com/next_help/docs/8dc5bd9c45c9a90cb9912f3400d43f92"
+  },
+  {
+    "id": "search",
+    "scope": "商家热搜活动",
+    "action": "借鉴主题相关性。学生问题、封面、证据和话题一致，不移植活动比例。",
+    "url": "https://fe.xiaohongshu.com/apps/vincent/barley?fullscreen=true&id=ba0aee82139d40739ee31731406736b6&naviHidden=yes"
+  },
+  {
+    "id": "variant",
+    "scope": "广告工具",
+    "action": "借鉴备选标题方法，在同一事实下比较问题型和清单型标题。",
+    "url": "https://ad.xiaohongshu.com/next_help/docs/78d2b6a3896e9d225db5e126e4c4f97f"
+  },
+  {
+    "id": "match",
+    "scope": "广告创意",
+    "action": "借鉴搜索意图与首图、标题、正文的匹配检查，不推断自然推荐权重。",
+    "url": "https://ad.xiaohongshu.com/next_help/docs/1662aca60c71ebc1eda69e0482f775da"
+  },
+  {
+    "id": "training",
+    "scope": "种草学目录",
+    "action": "借鉴人群与需求的拆分，课程目录不作规则证据。",
+    "url": "https://xue.xiaohongshu.com/home?lessonId=5987"
+  },
+  {
+    "id": "admission",
+    "scope": "教育入驻征求意见材料",
+    "action": "售课前核查最新生效类目、资质与准入，征集稿不能证明已获准。",
+    "url": "https://school.xiaohongshu.com/rule/detail/119748"
+  }
+]

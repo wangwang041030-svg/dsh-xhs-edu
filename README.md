@@ -1,4 +1,18 @@
-# DSH Studio 3.0 · 项目图文工作台
+# DSH Studio 3.2 · 项目图文工作台
+
+## 独立 Skill
+
+复制整个 [skills/xhs-edu](skills/xhs-edu/SKILL.md) 目录到客户端技能目录，保留 assets 和 export.mjs。支持斜杠调用时试试：
+
+    /xhs-edu 用落马之后项目做五页小红书图文，区分公开资料和模拟对话，输出可编辑草稿。
+
+独立 Skill 包含编辑器与总统肖像示例。用 Node.js 22+ 导出纯文字版示例：
+
+    node skills/xhs-edu/export.mjs skills/xhs-edu/assets/example.json example.pptx
+
+图片版仍在编辑器中导出。维护时修改源文件后运行 npm run sync-skill 和 npm test。
+
+## DSH 原生插件
 
 调用示例：请用 xhs_edu 的 wps 模式，打开韩国总统圆桌示例预览。自定义 cards 可选 style 为 cover、chat 或 note。
 

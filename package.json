@@ -1,6 +1,6 @@
 {
   "name": "dsh-xhs-edu",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "module",
   "description": "GitHub 图文工作台 · 本地预览与 WPS 可编辑演示导出",
   "engines": {
@@ -27,9 +27,12 @@
     "layout.js",
     "wps.js",
     "portraits.js",
-    "PORTRAITS.md"
+    "PORTRAITS.md",
+    "skills",
+    "sync-skill.mjs"
   ],
   "scripts": {
-    "test": "node --test test.js"
+    "test": "node --test test.js",
+    "sync-skill": "node sync-skill.mjs"
   }
 }
