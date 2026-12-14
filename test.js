@@ -37,3 +37,14 @@ test('截图与圈注分别作为图片和形状写入',async()=>{
  const xml=await scope.presentation([page]).text()
  for(const s of ['<p:pic>','ppt/media/shot1.jpg','r:embed="rId2"','prst="ellipse"','A &amp; B'])assert(xml.includes(s))
 })
+test('档案馆肖像与圆桌对话匹配，WPS 多图引用独立',async()=>{
+ const scope={Blob,TextEncoder,atob}
+ assert(read('editor.html').includes(read('portraits.js')))
+ vm.runInNewContext(read('portraits.js')+read('wps.js')+read('layout.js'),scope)
+ const pages=JSON.parse(read('sample.json')).map(c=>scope.layout(c,['#ffffff','#222222','#bb2200'],(t,z)=>t.length*z))
+ assert(pages.every(p=>!p.bad))
+ assert.deepEqual(JSON.parse(JSON.stringify(pages.map(p=>p.items.filter(q=>q.src).map(q=>q.kind.slice(3))))),[['朴正熙','金大中','尹潽善'],[],['朴正熙','金大中'],['朴正熙','尹潽善'],[]])
+ const xml=await scope.presentation(pages).text()
+ assert.equal(xml.split('<p:pic>').length-1,7)
+ assert(xml.includes('r:embed="rId4"'))
+})

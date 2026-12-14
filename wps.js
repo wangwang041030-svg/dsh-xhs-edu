@@ -37,10 +37,11 @@ function presentation(pages){
    const id='<p:cNvPr id="'+(j+2)+'" name="'+kind+' '+(j+1)+'"/>'
    const pos='<a:xfrm><a:off x="'+emu(x)+'" y="'+emu(y)+'"/><a:ext cx="'+emu(w)+'" cy="'+emu(h)+'"/></a:xfrm><a:prstGeom prst="'+(kind==='圈注'?'ellipse':kind==='箭头'?'rightArrow':'rect')+'"><a:avLst/></a:prstGeom>'
    if(src){
-    const file='shot'+n+'.jpg'
+    const face=kind.startsWith('肖像·')
+    const file=face?'face'+n+'-'+j+'.png':'shot'+n+'.jpg'
     files['ppt/media/'+file]=Uint8Array.from(atob(src.split(',')[1]),s=>s.charCodeAt(0))
     links.push(['image','../media/'+file])
-    return '<p:pic><p:nvPicPr>'+id+'<p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>'+pos+'</p:spPr></p:pic>'
+    return '<p:pic><p:nvPicPr>'+id+'<p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId'+links.length+'"/>'+(face?'<a:srcRect t="3000" b="34755"/>':'')+'<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>'+pos+'</p:spPr></p:pic>'
    }
    const paint=kind==='圈注'?'<a:noFill/><a:ln w="38100">'+color(fill)+'</a:ln>':(lines?'<a:noFill/>':color(fill))+'<a:ln><a:noFill/></a:ln>'
    const text=lines?'<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>'+lines.map(l=>'<a:p><a:pPr><a:lnSpc><a:spcPts val="'+Math.round(size*66)+'"/></a:lnSpc></a:pPr><a:r><a:rPr lang="zh-CN" sz="'+Math.round(size*50)+'" b="'+(bold?1:0)+'">'+color(fill)+'<a:latin typeface="Arial"/><a:ea typeface="微软雅黑"/></a:rPr><a:t>'+esc(l)+'</a:t></a:r></a:p>').join('')+'</p:txBody>':''
@@ -49,6 +50,6 @@ function presentation(pages){
   put('ppt/slides/slide'+n+'.xml','slide','<p:sld '+ns+'><p:cSld><p:bg><p:bgPr>'+color(bg)+'</p:bgPr></p:bg>'+tree(body)+'</p:cSld></p:sld>')
   rel('ppt/slides/_rels/slide'+n+'.xml.rels',links)
  })
- files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'+types.join('')+'</Types>'
+ files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>'+types.join('')+'</Types>'
  return pack(files)
 }

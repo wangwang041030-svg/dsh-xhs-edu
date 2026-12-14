@@ -59,3 +59,7 @@
 |match|广告创意|借鉴搜索意图与首图、标题、正文的匹配检查，不推断自然推荐权重。|[官方页面](https://ad.xiaohongshu.com/next_help/docs/1662aca60c71ebc1eda69e0482f775da)|
 |training|种草学目录|借鉴人群与需求的拆分，课程目录不作规则证据。|[官方页面](https://xue.xiaohongshu.com/home?lessonId=5987)|
 |admission|教育入驻征求意见材料|售课前核查最新生效类目、资质与准入，征集稿不能证明已获准。|[官方页面](https://school.xiaohongshu.com/rule/detail/119748)|
+
+## 3.1 韩国总统圆桌
+
+封面显示三位发言人。对话摘录按姓名加全角空格或冒号匹配头像。内置 13 张档案馆图片，可离线用。详见 [肖像来源](PORTRAITS.md)。
