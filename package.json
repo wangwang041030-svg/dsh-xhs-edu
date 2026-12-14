@@ -1,8 +1,8 @@
 {
   "name": "dsh-xhs-edu",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "材料小粥保研 · 教育图文创作与审稿",
+  "description": "GitHub 项目图文工作台 · DSH",
   "engines": {
     "node": ">=22",
     "dsh": "^0.2.2-rc.3"
@@ -20,7 +20,10 @@
     "rules.json",
     "cordis.patch.yml",
     "README.md",
-    "test.js"
+    "test.js",
+    "editor.html",
+    "projects.json",
+    "sample.json"
   ],
   "scripts": {
     "test": "node --test test.js"

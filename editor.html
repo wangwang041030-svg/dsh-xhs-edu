@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图文工作台 · DSH Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#212927;background:#f1f2ee;font:14px/1.55 system-ui}header,main,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:17px 5%;background:#172c28;color:white;justify-content:space-between}main{max-width:1050px;margin:24px auto;justify-content:space-around;padding:0 14px;align-items:flex-start}aside,article{width:min(100%,450px)}aside{background:white;padding:22px;border-radius:16px}h2{margin:0 0 12px}button,input,textarea,select{font:inherit;border:1px solid #d9ded9;background:white;padding:8px 10px;border-radius:8px;color:inherit}button,select,summary{cursor:pointer}input,textarea{width:100%;margin:4px 0 9px;resize:vertical}button:hover,.on{background:#dcece3}button.main{background:#186349;color:white;border:none}label,small{color:#53635d}nav{margin:0 0 14px;gap:6px}svg{display:block;width:100%;box-shadow:0 10px 26px #13282219}section{margin-top:14px;gap:7px}summary{font-weight:600;margin-bottom:10px}details{border-bottom:1px solid #ddd;margin-bottom:14px;padding-bottom:5px}a{color:#186349}#notice{color:#963a20;white-space:pre-wrap}header b{letter-spacing:2px}#paper{max-width:100%}
+</style>
+<header><b>◩　DSH STUDIO　 /　图文工作台</b><span>本地预览　·　手动导出　·　3 ∶ 4</span></header>
+<main><aside><details id="source"><summary>＋ 导入 GitHub 项目或粘贴说明</summary>
+<select id="preset"><option value="">选择主页项目</option></select>
+<input id="repo" placeholder="https://github.com/作者/仓库 或项目名">
+<button id="fetchRepo">读取公开仓库简介</button>
+<textarea id="intro" placeholder="项目说明或 README 摘要" rows="3"></textarea>
+<input id="question" placeholder="想让插件回答什么问题？">
+<textarea id="answer" placeholder="粘贴已脱敏的实际输出，留空为待测试"></textarea>
+<button id="make" class="main">新建预览</button> <button id="demo">恢复圆桌示例</button><p id="msg"></p></details>
+<h2>编辑画面</h2><nav id="pages"></nav><div id="fields"></div>
+<section><select id="theme"><option>朱砂与米纸</option><option>深海夜蓝</option><option>松石绿</option></select>字号<input style="width:110px" id="scale" type="range" min="70" max="120" value="100"></section>
+<section><button id="add">＋ 加页</button><button id="del">删除此页</button><button id="save">保存草稿</button><button id="load">打开草稿</button><input type="file" accept=".json" hidden id="file"></section>
+</aside><article><div id="paper"></div><p id="notice" role="status"></p>
+<section><button class="main" id="png">导出本页 PNG</button><button id="vector">可编辑 SVG</button><a href="https://penpot.app/" target="_blank" rel="noreferrer">Penpot ↗</a></section><small>仅点击导出时制作文件。可把 SVG 拖入 Penpot 继续编辑。切换项目或关闭前请保存草稿。</small></article></main>
+<script>
+const $=id=>document.getElementById(id)
+const example=[
+  {
+    "tag": "韩国总统圆桌",
+    "title": "两年后的选票，\n能给政变补签字吗？",
+    "a": "朴正熙  ×  尹潽善",
+    "b": "十四位韩国总统同桌。\n一人谈选举，一人追问时间。",
+    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+  },
+  {
+    "tag": "本地插件调用",
+    "title": "我给插件的指令",
+    "a": "k_president   /   debate",
+    "b": "请展示十四人圆桌原剧第一幕\n\n返回 14 份人物资料和内置剧本。下页摘录第一幕。",
+    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+  },
+  {
+    "tag": "第一幕   /   节选",
+    "title": "今天的饭，\n还是明天的选票？",
+    "a": "朴正熙　一个找不到工作的人，听你解释完总统和总理的区别，明天就有饭吃了？",
+    "b": "金大中　你这笔账漏了一项。工人可以把一个失职的政府选下去。他怎么把你选下去？",
+    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+  },
+  {
+    "tag": "第一幕   /   节选",
+    "title": "选举能追认过去吗？",
+    "a": "朴正熙　我在一九六三年参加了选举。",
+    "b": "尹潽善　那次跟你竞选的人就在这儿。你拿两年后的选票，给两年前的事补签字？",
+    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+  },
+  {
+    "tag": "留给第十五席",
+    "title": "如果你是主持人，\n下一问留给谁？",
+    "a": "问朴正熙   当时还有哪些选择？",
+    "b": "问尹潽善   如果程序太慢，谁来承担等待的代价？",
+    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+  }
+]
+let cards=structuredClone(example),i=0
+const keys=['tag','title','a','b','foot']
+const themes=[['#f8f2e6','#212421','#bd3925','#ede3d1'],['#13253b','#fff9ed','#ffc45d','#203853'],['#e6f3eb','#103c35','#16745d','#cee5d9']]
+const presets={
+"chenxi-career-hub":["按条件查找求职机会与招聘线索。","写着双休，就能排除倒班吗？"],
+"film-notebook":["用片单和影评记录自己的观影经历。","给一部电影打低分，还会推荐它吗？"],
+"dsh-li-report":["从锂电论文证据整理到组会幻灯片重建。","一张循环曲线，能支撑整页结论吗？"],
+"dsh-materials-phd":["整理材料院系教师名录，仓库不含现成数据。","同一个研究方向，怎样比较两个课题组？"],
+"dsh-MCM-copliot":["数学建模项目，具体功能请对照 README。","模型更复杂，预测就更可靠吗？"],
+"dsh-from-zero-to-prize":["竞赛项目，具体功能请对照 README。","评委追问时，创意和验证哪个更重要？"]
+}
+
+for(const k of Object.keys(presets))$('preset').add(new Option(k,k))
+$('preset').onchange=()=>{const k=$('preset').value;if(!k)return;$('repo').value='https://github.com/wangwang041030-svg/'+k;$('intro').value=presets[k][0];$('question').value=presets[k][1];$('answer').value=''}
+$('repo').oninput=()=>{for(let k of ['intro','question','answer'])$(k).value=''}
+$('fetchRepo').onclick=async()=>{
+ const raw=$('repo').value.trim(),m=raw.match(/^https:\/\/github\.com\/([\w-]+\/[\w.-]+)\/?$/i)
+ try{if(!m)throw Error();$('msg').textContent='读取中…'
+ const res=await fetch('https://api.github.com/repos/'+m[1],{credentials:'omit',signal:AbortSignal.timeout(8000)})
+ if(!res.ok)throw Error();const data=await res.json()
+ if(raw!==$('repo').value.trim())return
+ $('intro').value=data.description||$('intro').value;$('msg').textContent=data.description?'已读取项目简介':'无简介，请粘贴 README 摘要'
+ }catch{$('msg').textContent='读取失败，请核对公开仓库地址或直接粘贴简介。'}
+}
+function start(list){cards=list;i=0;$('source').open=false;show()}
+$('make').onclick=()=>{
+ const n=$('repo').value.trim().replace(/\/$/,'').split('/').pop()||'我的项目',d=$('intro').value.trim(),q=$('question').value.trim()||'这个项目能解决什么问题？',o=$('answer').value.trim()
+ if(!d&&!o){$('msg').textContent='请提供项目简介或输出';return}
+ start([['项目速览',q,n,d],['输入与输出',o?'这次返回了什么？':'准备怎么试？',q,o||'待测试 · 请补充实际结果'],['讨论','你会怎样判断它有用？','先检查结果能否复现，再看省下了多少步骤。','如果只能改一个地方，你会改哪里？']].map(([tag,title,a,b])=>({tag,title,a,b,foot:n+'   /   '+(o?'用户提供的输出':'项目说明 · 未实测')})))
+}
+$('demo').onclick=()=>start(structuredClone(example))
+keys.forEach((k,j)=>{let l=document.createElement('label');l.textContent=['栏目','主标题','第一段','第二段','来源与说明'][j];let e=document.createElement('textarea');e.rows=[1,2,3,3,1][j];e.id=k;e.maxLength=1200;e.oninput=()=>{cards[i][k]=e.value;draw()};l.append(e);$('fields').append(l)})
+function show(){
+ $('pages').replaceChildren()
+ cards.forEach((c,j)=>{let b=document.createElement('button');b.textContent=String(j+1).padStart(2,'0');b.className=i===j?'on':'';b.onclick=()=>{i=j;show()};$('pages').append(b)})
+ keys.forEach(k=>$(k).value=cards[i][k]);$('scale').value=cards[i].scale||100;draw()
+}
+$('add').onclick=()=>{if(cards.length>=30)return;cards.splice(i+1,0,{tag:'补充',title:'新的一页',a:'',b:'',foot:cards[i].foot});i++;show()}
+$('del').onclick=()=>{if(cards.length>1){cards.splice(i,1);i=Math.min(i,cards.length-1);show()}}
+$('theme').onchange=draw;$('scale').oninput=()=>{cards[i].scale=+$('scale').value;draw()}
+const ctx=document.createElement('canvas').getContext('2d')
+function draw(){
+ const c=cards[i],s=+$('scale').value/100,[bg,ink,red,tint]=themes[$('theme').selectedIndex]
+ const root=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ root.setAttribute('viewBox','0 0 1080 1440');root.setAttribute('width',1080);root.setAttribute('height',1440);root.style.height='auto'
+ function el(name,attrs,str){let e=document.createElementNS(root.namespaceURI,name);for(let k in attrs)e.setAttribute(k,attrs[k]);if(str!=null)e.textContent=str;root.append(e);return e}
+ const rect=(x,y,width,height,fill)=>el('rect',{x,y,width,height,fill})
+ const font='PingFang SC, Microsoft YaHei, sans-serif'
+ function txt(x,y,t,size,fill=ink,w=600){el('text',{x,y,fill,'font-size':size,'font-family':font,'font-weight':w},t)}
+ let bad=false
+ function block(t,y,max,sz,width,x,color,w){
+ let rows
+ for(;;){rows=[];ctx.font=w+' '+sz+'px '+font
+ for(let p of t.split('\n')){let l='';for(let a of p){if(ctx.measureText(l+a).width>width){rows.push(l);l=''}l+=a}rows.push(l)}
+ if(rows.length*sz*1.32<=max||sz<=30)break;sz-=2}
+ if(rows.length*sz*1.32>max)bad=true
+ rows.slice(0,Math.floor(max/(sz*1.32))).forEach((l,j)=>txt(x,y+sz+j*sz*1.32,l,sz,color,w))
+ }
+ rect(0,0,1080,1440,bg);rect(70,70,32,32,red);block(c.tag,63,56,34,675,126,ink,700)
+ txt(846,102,String(i+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0'),36,red)
+ rect(70,150,940,3,ink)
+ block(c.title,201,374,Math.round(105*s),938,70,ink,800)
+ for(let j=0;j<14;j++)el('circle',{cx:750+18*j,cy:610,r:6,fill:j%2?ink:red})
+ txt(70,620,'DSH    /    PROJECT NOTES',29,red,700)
+ rect(70,682,940,280,tint);rect(70,682,10,280,red)
+ block(c.a,712,227,Math.round(55*s),850,115,ink,700)
+ block(c.b,1000,274,Math.round(49*s),923,76,ink,500)
+ rect(70,1300,940,2,ink);block(c.foot,1330,94,32,940,70,ink,500)
+ $('paper').replaceChildren(root)
+ $('notice').textContent=bad?'文字过长，请缩小字号、精简或拆页后再导出。':!c.title.trim()?'请补充标题。':''
+ $('png').disabled=$('vector').disabled=bad||!c.title.trim()
+}
+function download(blob,file){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function svg(){const copy=$('paper').firstChild.cloneNode(true);copy.removeAttribute('style');return new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})}
+$('vector').onclick=()=>download(svg(),'slide-'+(i+1)+'.svg')
+$('png').onclick=async()=>{const url=URL.createObjectURL(svg()),image=new Image(),page=i+1
+ try{image.src=url;await image.decode();const cv=document.createElement('canvas');cv.width=1080;cv.height=1440;cv.getContext('2d').drawImage(image,0,0);cv.toBlob(b=>{if(b)download(b,'slide-'+page+'.png');cv.width=0})}catch{$('notice').textContent='导出失败，请改用 SVG'}finally{URL.revokeObjectURL(url)}}
+$('save').onclick=()=>download(new Blob([JSON.stringify({cards,theme:$('theme').selectedIndex})]),'studio.json')
+$('load').onclick=()=>$('file').click()
+function restore(d){
+ if(!Array.isArray(d.cards)||!d.cards.length||d.cards.length>30||!d.cards.every(c=>keys.every(k=>typeof c[k]==='string'&&c[k].length<=1200)))throw Error()
+ $('theme').selectedIndex=[0,1,2].includes(d.theme)?d.theme:0;start(d.cards)
+}
+$('file').onchange=async()=>{try{const f=$('file').files[0];if(f.size>500000)throw Error();restore(JSON.parse(await f.text()))}catch{alert('草稿格式无效')}$('file').value=''}
+show()
+if(location.hash.length>1)try{restore(JSON.parse(decodeURIComponent(location.hash.slice(1))))}catch{$('notice').textContent='预览参数无效，已显示示例'}
+</script></html>
