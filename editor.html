@@ -12,53 +12,64 @@
 <input id="question" placeholder="想让插件回答什么问题？">
 <textarea id="answer" placeholder="粘贴已脱敏的实际输出，留空为待测试"></textarea>
 <button id="make" class="main">新建预览</button> <button id="demo">恢复圆桌示例</button><p id="msg"></p></details>
-<h2>编辑画面</h2><nav id="pages"></nav><div id="fields"></div>
-<section><select id="theme"><option>朱砂与米纸</option><option>深海夜蓝</option><option>松石绿</option></select>字号<input style="width:110px" id="scale" type="range" min="70" max="120" value="100"></section>
+<h2>编辑画面</h2><nav id="pages"></nav><section><select id="style"><option value="note">随手记</option><option value="cover">大字封面</option><option value="chat">对话摘录</option></select><button onclick="$('shot').click()">加截图</button><button id="clearShot">移除截图</button><input hidden type="file" id="shot" accept="image/jpeg,image/png,image/webp"></section>
+<details><summary>批注位置与宽度</summary><select id="mark"><option value="">不标注</option><option>荧光笔</option><option>圈注</option><option>箭头</option></select>
+左右<input type="range" min="5" max="960" id="mx">上下<input type="range" min="5" max="1380" id="my">宽度<input type="range" min="80" max="950" id="mw"></details><div id="fields"></div>
+<section><select id="theme"><option>白纸红笔</option><option>深海夜蓝</option><option>松石绿</option></select>字号<input style="width:110px" id="scale" type="range" min="70" max="120" value="100"></section>
 <section><button id="add">＋ 加页</button><button id="del">删除此页</button><button id="save">保存草稿</button><button id="load">打开草稿</button><input type="file" accept=".json" hidden id="file"></section>
 </aside><article><div id="paper"></div><p id="notice" role="status"></p>
-<section><button class="main" id="png">导出本页 PNG</button><button id="vector">可编辑 SVG</button><a href="https://penpot.app/" target="_blank" rel="noreferrer">Penpot ↗</a></section><small>仅点击导出时制作文件。可把 SVG 拖入 Penpot 继续编辑。切换项目或关闭前请保存草稿。</small></article></main>
+<section><button class="main" id="ppt">整套导出 WPS · PPTX</button><button id="png">导出本页 PNG</button><button id="vector">可编辑 SVG</button></section><small>仅点击导出时制作文件。PPTX 内的文字、图片和标记可在 WPS 单独调整。切换项目或关闭前请保存草稿。</small></article></main>
 <script>
 const $=id=>document.getElementById(id)
 const example=[
   {
     "tag": "韩国总统圆桌",
-    "title": "两年后的选票，\n能给政变补签字吗？",
-    "a": "朴正熙  ×  尹潽善",
-    "b": "十四位韩国总统同桌。\n一人谈选举，一人追问时间。",
-    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+    "title": "我把韩国14位总统\n请到了一张桌上",
+    "a": "朴正熙在说失业的人明天吃什么。",
+    "b": "金大中却问，工人要怎么把总统选下去？",
+    "foot": "韩国总统圆桌 · 历史模拟，非本人原话",
+    "style": "cover",
+    "mark": {
+      "kind": "荧光笔",
+      "x": 70,
+      "y": 445,
+      "w": 810
+    }
   },
   {
     "tag": "本地插件调用",
-    "title": "我给插件的指令",
-    "a": "k_president   /   debate",
-    "b": "请展示十四人圆桌原剧第一幕\n\n返回 14 份人物资料和内置剧本。下页摘录第一幕。",
-    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+    "title": "我只输入了这一句",
+    "a": "请展示十四人圆桌原剧第一幕",
+    "b": "插件调出了14份人物资料和预先写好的剧本。下面这两段，都出自第一幕。",
+    "foot": "韩国总统圆桌 · 历史模拟，非本人原话"
   },
   {
-    "tag": "第一幕   /   节选",
-    "title": "今天的饭，\n还是明天的选票？",
+    "tag": "《谁把钟拨回了凌晨？》第一幕",
+    "title": "两个人说的都是工人，\n担心的事却不一样",
     "a": "朴正熙　一个找不到工作的人，听你解释完总统和总理的区别，明天就有饭吃了？",
     "b": "金大中　你这笔账漏了一项。工人可以把一个失职的政府选下去。他怎么把你选下去？",
-    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+    "foot": "韩国总统圆桌 · 历史模拟，非本人原话",
+    "style": "chat"
   },
   {
-    "tag": "第一幕   /   节选",
-    "title": "选举能追认过去吗？",
+    "tag": "《谁把钟拨回了凌晨？》第一幕",
+    "title": "尹潽善把话题拉回了两年前",
     "a": "朴正熙　我在一九六三年参加了选举。",
     "b": "尹潽善　那次跟你竞选的人就在这儿。你拿两年后的选票，给两年前的事补签字？",
-    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+    "foot": "韩国总统圆桌 · 历史模拟，非本人原话",
+    "style": "chat"
   },
   {
     "tag": "留给第十五席",
-    "title": "如果你是主持人，\n下一问留给谁？",
-    "a": "问朴正熙   当时还有哪些选择？",
-    "b": "问尹潽善   如果程序太慢，谁来承担等待的代价？",
-    "foot": "dsh-k-president   /   历史模拟 · 非本人原话"
+    "title": "换你来主持，\n会接着问什么？",
+    "a": "我想追问朴正熙，后来的选举能不能证明当初的做法有道理？",
+    "b": "如果他不提那次选举，还能怎么回答尹潽善？",
+    "foot": "韩国总统圆桌 · 历史模拟，非本人原话"
   }
 ]
 let cards=structuredClone(example),i=0
 const keys=['tag','title','a','b','foot']
-const themes=[['#f8f2e6','#212421','#bd3925','#ede3d1'],['#13253b','#fff9ed','#ffc45d','#203853'],['#e6f3eb','#103c35','#16745d','#cee5d9']]
+const themes=[['#ffffff','#212421','#bd3925','#ede3d1'],['#13253b','#fff9ed','#ffc45d','#203853'],['#e6f3eb','#103c35','#16745d','#cee5d9']]
 const presets={
 "chenxi-career-hub":["按条件查找求职机会与招聘线索。","写着双休，就能排除倒班吗？"],
 "film-notebook":["用片单和影评记录自己的观影经历。","给一部电影打低分，还会推荐它吗？"],
@@ -89,6 +100,8 @@ $('make').onclick=()=>{
 $('demo').onclick=()=>start(structuredClone(example))
 keys.forEach((k,j)=>{let l=document.createElement('label');l.textContent=['栏目','主标题','第一段','第二段','来源与说明'][j];let e=document.createElement('textarea');e.rows=[1,2,3,3,1][j];e.id=k;e.maxLength=1200;e.oninput=()=>{cards[i][k]=e.value;draw()};l.append(e);$('fields').append(l)})
 function show(){
+ const c=cards[i];$('style').value=c.style||'note';$('mark').value=c.mark?.kind||''
+ $('mx').value=c.mark?.x??70;$('my').value=c.mark?.y??400;$('mw').value=c.mark?.w??380
  $('pages').replaceChildren()
  cards.forEach((c,j)=>{let b=document.createElement('button');b.textContent=String(j+1).padStart(2,'0');b.className=i===j?'on':'';b.onclick=()=>{i=j;show()};$('pages').append(b)})
  keys.forEach(k=>$(k).value=cards[i][k]);$('scale').value=cards[i].scale||100;draw()
@@ -97,36 +110,153 @@ $('add').onclick=()=>{if(cards.length>=30)return;cards.splice(i+1,0,{tag:'补充
 $('del').onclick=()=>{if(cards.length>1){cards.splice(i,1);i=Math.min(i,cards.length-1);show()}}
 $('theme').onchange=draw;$('scale').oninput=()=>{cards[i].scale=+$('scale').value;draw()}
 const ctx=document.createElement('canvas').getContext('2d')
+function layout(c,palette,measure){
+ const [bg,ink,accent]=palette,items=[],s=Math.min(120,Math.max(70,Number(c.scale)||100))/100
+ let bad=!c.title.trim()
+ function block(kind,t,y,max,sz,bold=false,fill=ink,x=72,w=936){
+  if(!t)return 0
+  let lines=[]
+  for(sz=Math.round(sz);;sz-=2){
+   lines=[]
+   for(const p of t.split('\n')){
+    let l=''
+    for(const ch of p){
+     if(measure(l+ch,sz,bold)>w-22){lines.push(l);l=''}
+     l+=ch
+    }
+    lines.push(l)
+   }
+   if(lines.length*sz*1.32<=max||sz<=30)break
+  }
+  const h=lines.length*sz*1.32
+  if(h>max)bad=true
+  items.push({kind,x,y,w,h,lines,size:sz,bold,fill})
+  return h
+ }
+ block('栏目',c.tag,62,90,34,true,accent)
+ const cover=c.style==='cover',chat=c.style==='chat'
+ let y=cover&&!c.shot?214:160
+ y+=block('标题',c.title,y,c.shot?220:365,(cover?100:76)*s,true)+55
+ if(c.shot){
+  const k=Math.min(936/c.shot.w,510/c.shot.h),w=c.shot.w*k,h=c.shot.h*k
+  items.push({kind:'截图',src:c.shot.src,x:(1080-w)/2,y,w,h});y+=h+38
+ }
+ const paras=[c.a,c.b].filter(Boolean)
+ for(let [idx,t] of paras.entries()){
+  const speaker=chat&&t.match(/^([^　\n]{1,10})　(.+)$/s)
+  if(speaker){y+=block('发言人',speaker[1],y,65,38,true,accent)+12;t=speaker[2]}
+  const space=(1288-y-(paras.length-idx-1)*(chat?147:60))/(paras.length-idx)
+  y+=block('正文',t,y,space,(chat?60:53)*s,false,ink,chat?98:72,chat?900:936)+(chat?70:60)
+ }
+ block('说明',c.foot,1323,100,32,false,accent)
+ if(c.mark){
+  const {kind,x,y,w}=c.mark
+  const h=kind==='荧光笔'?29:kind==='圈注'?105:60
+  const shape={kind,x:Math.min(x,1070-w),y:Math.min(y,1430-h),w,h,fill:kind==='荧光笔'?(bg==='#13253b'?'#6b5723':'#ffe774'):'#dc382c'}
+  if(kind==='荧光笔')items.splice(items.findIndex(v=>v.src)+1,0,shape)
+  else items.push(shape)
+ }
+ return {items,bg,bad}
+}
+// Browser-native, uncompressed ZIP. No remote assets or account required.
+function pack(files){
+ const enc=new TextEncoder(),parts=[],dir=[]
+ function bytes(...fields){return Uint8Array.from(fields.flatMap(([n,len])=>Array.from({length:len},(_,i)=>n>>>(8*i)&255)))}
+ const table=Array.from({length:256},(_,x)=>{for(let j=0;j<8;j++)x=x&1?(x>>>1)^0xedb88320:x>>>1;return x})
+ let offset=0,count=0
+ for(const [path,value] of Object.entries(files)){
+  const name=enc.encode(path),data=typeof value==='string'?enc.encode(value):value
+  let crc=-1;for(const v of data)crc=table[(crc^v)&255]^(crc>>>8)
+  const info=bytes([20,2],[0,4],[0,2],[33,2],[~crc,4],[data.length,4],[data.length,4],[name.length,2],[0,2])
+  parts.push(bytes([0x04034b50,4]),info,name,data)
+  dir.push(bytes([0x02014b50,4],[20,2]),info,new Uint8Array(10),bytes([offset,4]),name)
+  offset+=30+name.length+data.length;count++
+ }
+ return new Blob([...parts,...dir,bytes([0x06054b50,4],[0,4],[count,2],[count,2],[dir.reduce((n,b)=>n+b.length,0),4],[offset,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})
+}
+function presentation(pages){
+ const base='http://schemas.openxmlformats.org/',o=base+'officeDocument/2006/relationships',ns='xmlns:p="'+base+'presentationml/2006/main" xmlns:a="'+base+'drawingml/2006/main" xmlns:r="'+o+'"'
+ const files={},types=[],emu=x=>Math.round(x*6350),color=x=>'<a:solidFill><a:srgbClr val="'+x.slice(1)+'"/></a:solidFill>'
+ const esc=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ function put(path,kind,xml){files[path]=xml;types.push('<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.presentationml.'+kind+'+xml"/>')}
+ function rel(path,items){files[path]='<Relationships xmlns="'+base+'package/2006/relationships">'+items.map(([k,t],j)=>'<Relationship Id="rId'+(j+1)+'" Type="'+o+'/'+k+'" Target="'+t+'"/>').join('')+'</Relationships>'}
+ const tree=body=>'<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>'+body+'</p:spTree>'
+ rel('_rels/.rels',[['officeDocument','ppt/presentation.xml']])
+ rel('ppt/_rels/presentation.xml.rels',[['slideMaster','slideMasters/slideMaster1.xml'],...pages.map((_,i)=>['slide','slides/slide'+(i+1)+'.xml'])])
+ put('ppt/presentation.xml','presentation.main','<p:presentation '+ns+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+pages.map((_,j)=>'<p:sldId id="'+(256+j)+'" r:id="rId'+(j+2)+'"/>').join('')+'</p:sldIdLst><p:sldSz cx="6858000" cy="9144000" type="custom"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>')
+ rel('ppt/slideMasters/_rels/slideMaster1.xml.rels',[['slideLayout','../slideLayouts/slideLayout1.xml'],['theme','../theme/theme1.xml']])
+ rel('ppt/slideLayouts/_rels/slideLayout1.xml.rels',[['slideMaster','../slideMasters/slideMaster1.xml']])
+ put('ppt/slideMasters/slideMaster1.xml','slideMaster','<p:sldMaster '+ns+'><p:cSld>'+tree('')+'</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>')
+ put('ppt/slideLayouts/slideLayout1.xml','slideLayout','<p:sldLayout '+ns+' type="blank" preserve="1"><p:cSld name="空白">'+tree('')+'</p:cSld></p:sldLayout>')
+ const ph='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'
+ files['ppt/theme/theme1.xml']='<a:theme '+ns+' name="Studio"><a:themeElements><a:clrScheme name="Ink">'+['dk1','lt1','dk2','lt2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'].map((n,i)=>'<a:'+n+'><a:srgbClr val="'+['191919','FFFFFF','262C33','EEEEEE','C33224','205446','FFDD44','0077AA','AA9966','706399','0044BB','772277'][i]+'"/></a:'+n+'>').join('')+'</a:clrScheme><a:fontScheme name="CN">'+['major','minor'].map(n=>'<a:'+n+'Font><a:latin typeface="Arial"/><a:ea typeface="微软雅黑"/><a:cs typeface="Arial"/></a:'+n+'Font>').join('')+'</a:fontScheme><a:fmtScheme name="Basic"><a:fillStyleLst>'+ph.repeat(3)+'</a:fillStyleLst><a:lnStyleLst>'+('<a:ln w="12700">'+ph+'</a:ln>').repeat(3)+'</a:lnStyleLst><a:effectStyleLst>'+'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)+'</a:effectStyleLst><a:bgFillStyleLst>'+ph.repeat(3)+'</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>'
+ types.push('<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>')
+ pages.forEach(({bg,items},idx)=>{
+  const n=idx+1,links=[['slideLayout','../slideLayouts/slideLayout1.xml']]
+  const body=items.map(({x,y,w,h,fill,kind,lines,size,bold,src},j)=>{
+   const id='<p:cNvPr id="'+(j+2)+'" name="'+kind+' '+(j+1)+'"/>'
+   const pos='<a:xfrm><a:off x="'+emu(x)+'" y="'+emu(y)+'"/><a:ext cx="'+emu(w)+'" cy="'+emu(h)+'"/></a:xfrm><a:prstGeom prst="'+(kind==='圈注'?'ellipse':kind==='箭头'?'rightArrow':'rect')+'"><a:avLst/></a:prstGeom>'
+   if(src){
+    const file='shot'+n+'.jpg'
+    files['ppt/media/'+file]=Uint8Array.from(atob(src.split(',')[1]),s=>s.charCodeAt(0))
+    links.push(['image','../media/'+file])
+    return '<p:pic><p:nvPicPr>'+id+'<p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>'+pos+'</p:spPr></p:pic>'
+   }
+   const paint=kind==='圈注'?'<a:noFill/><a:ln w="38100">'+color(fill)+'</a:ln>':(lines?'<a:noFill/>':color(fill))+'<a:ln><a:noFill/></a:ln>'
+   const text=lines?'<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>'+lines.map(l=>'<a:p><a:pPr><a:lnSpc><a:spcPts val="'+Math.round(size*66)+'"/></a:lnSpc></a:pPr><a:r><a:rPr lang="zh-CN" sz="'+Math.round(size*50)+'" b="'+(bold?1:0)+'">'+color(fill)+'<a:latin typeface="Arial"/><a:ea typeface="微软雅黑"/></a:rPr><a:t>'+esc(l)+'</a:t></a:r></a:p>').join('')+'</p:txBody>':''
+   return '<p:sp><p:nvSpPr>'+id+'<p:cNvSpPr'+(lines?' txBox="1"':'')+'/><p:nvPr/></p:nvSpPr><p:spPr>'+pos+paint+'</p:spPr>'+text+'</p:sp>'
+  }).join('')
+  put('ppt/slides/slide'+n+'.xml','slide','<p:sld '+ns+'><p:cSld><p:bg><p:bgPr>'+color(bg)+'</p:bgPr></p:bg>'+tree(body)+'</p:cSld></p:sld>')
+  rel('ppt/slides/_rels/slide'+n+'.xml.rels',links)
+ })
+ files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>'+types.join('')+'</Types>'
+ return pack(files)
+}
+function plan(c){
+ return layout(c,themes[$('theme').selectedIndex],(t,size,bold)=>{
+ ctx.font=(bold?'700 ':'400 ')+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+ return ctx.measureText(t).width
+ })
+}
 function draw(){
- const c=cards[i],s=+$('scale').value/100,[bg,ink,red,tint]=themes[$('theme').selectedIndex]
+ const {bg,items,bad}=plan(cards[i])
  const root=document.createElementNS('http://www.w3.org/2000/svg','svg')
  root.setAttribute('viewBox','0 0 1080 1440');root.setAttribute('width',1080);root.setAttribute('height',1440);root.style.height='auto'
- function el(name,attrs,str){let e=document.createElementNS(root.namespaceURI,name);for(let k in attrs)e.setAttribute(k,attrs[k]);if(str!=null)e.textContent=str;root.append(e);return e}
- const rect=(x,y,width,height,fill)=>el('rect',{x,y,width,height,fill})
- const font='PingFang SC, Microsoft YaHei, sans-serif'
- function txt(x,y,t,size,fill=ink,w=600){el('text',{x,y,fill,'font-size':size,'font-family':font,'font-weight':w},t)}
- let bad=false
- function block(t,y,max,sz,width,x,color,w){
- let rows
- for(;;){rows=[];ctx.font=w+' '+sz+'px '+font
- for(let p of t.split('\n')){let l='';for(let a of p){if(ctx.measureText(l+a).width>width){rows.push(l);l=''}l+=a}rows.push(l)}
- if(rows.length*sz*1.32<=max||sz<=30)break;sz-=2}
- if(rows.length*sz*1.32>max)bad=true
- rows.slice(0,Math.floor(max/(sz*1.32))).forEach((l,j)=>txt(x,y+sz+j*sz*1.32,l,sz,color,w))
+ function el(name,attrs,str){let e=document.createElementNS(root.namespaceURI,name);for(let k in attrs)e.setAttribute(k,attrs[k]);if(str!=null)e.textContent=str;root.append(e)}
+ el('rect',{width:1080,height:1440,fill:bg})
+ for(const {x,y,w,h,kind,lines,size,bold,fill,src} of items){
+ if(lines)lines.forEach((t,j)=>el('text',{x,y:y+size+j*size*1.32,fill,'font-size':size,'font-weight':bold?700:400,'font-family':'PingFang SC,Microsoft YaHei,sans-serif'},t))
+ else if(src)el('image',{x,y,width:w,height:h,href:src})
+ else if(kind==='圈注')el('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,stroke:fill,'stroke-width':6,fill:'none'})
+ else if(kind==='箭头')el('path',{d:'M'+x+' '+(y+15)+'h'+(w-30)+'v-15l30 30 -30 30v-15H'+x+'Z',fill})
+ else el('rect',{x,y,width:w,height:h,fill})
  }
- rect(0,0,1080,1440,bg);rect(70,70,32,32,red);block(c.tag,63,56,34,675,126,ink,700)
- txt(846,102,String(i+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0'),36,red)
- rect(70,150,940,3,ink)
- block(c.title,201,374,Math.round(105*s),938,70,ink,800)
- for(let j=0;j<14;j++)el('circle',{cx:750+18*j,cy:610,r:6,fill:j%2?ink:red})
- txt(70,620,'DSH    /    PROJECT NOTES',29,red,700)
- rect(70,682,940,280,tint);rect(70,682,10,280,red)
- block(c.a,712,227,Math.round(55*s),850,115,ink,700)
- block(c.b,1000,274,Math.round(49*s),923,76,ink,500)
- rect(70,1300,940,2,ink);block(c.foot,1330,94,32,940,70,ink,500)
  $('paper').replaceChildren(root)
- $('notice').textContent=bad?'文字过长，请缩小字号、精简或拆页后再导出。':!c.title.trim()?'请补充标题。':''
- $('png').disabled=$('vector').disabled=bad||!c.title.trim()
+ $('notice').textContent=bad?'请补齐标题或将过长的文字拆页。':''
+ $('png').disabled=$('vector').disabled=bad
+}
+$('ppt').onclick=()=>{
+ const pages=cards.map(plan),j=pages.findIndex(p=>p.bad)
+ if(j>=0){i=j;show();$('notice').textContent='第 '+(j+1)+' 页需补齐标题或缩短文字。';return}
+ download(presentation(pages),'DSH-Studio.pptx')
+}
+$('style').onchange=()=>{cards[i].style=$('style').value;draw()}
+for(const k of ['mark','mx','my','mw'])$(k).oninput=()=>{
+ const kind=$('mark').value
+ cards[i].mark=kind?{kind,x:+$('mx').value,y:+$('my').value,w:+$('mw').value}:null
+ draw()
+}
+$('clearShot').onclick=()=>{delete cards[i].shot;draw()}
+$('shot').onchange=async()=>{
+ const f=$('shot').files[0],c=cards[i];$('shot').value=''
+ if(!f)return
+ try{
+ if(f.size>12000000||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
+ const b=await createImageBitmap(f),k=Math.min(1,1500/Math.max(b.width,b.height))
+ const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(b.width*k));cv.height=Math.max(1,Math.round(b.height*k))
+ const g=cv.getContext('2d');g.fillStyle='white';g.fillRect(0,0,cv.width,cv.height);g.drawImage(b,0,0,cv.width,cv.height);b.close()
+ c.shot={w:cv.width,h:cv.height,src:cv.toDataURL('image/jpeg',.9)};cv.width=0;draw()
+ }catch{alert('请选择 12 MB 内的 PNG、JPG 或 WebP 截图。')}
 }
 function download(blob,file){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function svg(){const copy=$('paper').firstChild.cloneNode(true);copy.removeAttribute('style');return new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})}
@@ -137,9 +267,13 @@ $('save').onclick=()=>download(new Blob([JSON.stringify({cards,theme:$('theme').
 $('load').onclick=()=>$('file').click()
 function restore(d){
  if(!Array.isArray(d.cards)||!d.cards.length||d.cards.length>30||!d.cards.every(c=>keys.every(k=>typeof c[k]==='string'&&c[k].length<=1200)))throw Error()
+ for(const c of d.cards){
+ if(c.shot&&(!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(c.shot.src)||![c.shot.w,c.shot.h].every(n=>Number.isInteger(n)&&n>0&&n<=1500)))throw Error()
+ if(c.mark&&(!['圈注','箭头','荧光笔'].includes(c.mark.kind)||![c.mark.x,c.mark.y,c.mark.w].every(v=>Number.isFinite(v)&&v>0&&v<=1440)))throw Error()
+ }
  $('theme').selectedIndex=[0,1,2].includes(d.theme)?d.theme:0;start(d.cards)
 }
-$('file').onchange=async()=>{try{const f=$('file').files[0];if(f.size>500000)throw Error();restore(JSON.parse(await f.text()))}catch{alert('草稿格式无效')}$('file').value=''}
+$('file').onchange=async()=>{try{const f=$('file').files[0];if(f.size>150000000)throw Error();restore(JSON.parse(await f.text()))}catch{alert('草稿格式无效')}$('file').value=''}
 show()
 if(location.hash.length>1)try{restore(JSON.parse(decodeURIComponent(location.hash.slice(1))))}catch{$('notice').textContent='预览参数无效，已显示示例'}
 </script></html>

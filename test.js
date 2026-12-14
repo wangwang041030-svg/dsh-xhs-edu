@@ -13,3 +13,27 @@ test('历史模拟标记',()=>assert(preview({}).every(x=>x.foot.includes('历�
 test('主页预设',()=>assert.match(preview({repo:'https://github.com/wangwang041030-svg/film-notebook'})[0].title,/电影/))
 test('自定义输出',()=>assert.equal(preview({repo:'test',output:'<tag>#?中文'})[1].b,'<tag>#?中文'))
 test('无实测',()=>assert.match(preview({repo:'test'})[1].b,/待测试/))
+import vm from 'node:vm'
+import {readFileSync} from 'node:fs'
+const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
+test('WPS 预览与独立编辑器使用同一套排版和导出逻辑',()=>{
+ const html=read('editor.html')
+ for(const f of ['layout.js','wps.js','sample.json'])assert(html.includes(read(f)))
+ assert.equal(run({mode:'wps'}).pages,5)
+})
+test('WPS 整套导出、独立文本和批注',async()=>{
+ const scope={Blob,TextEncoder,atob}
+ vm.runInNewContext(read('wps.js')+read('layout.js'),scope)
+ const pages=JSON.parse(read('sample.json')).map(c=>scope.layout(c,['#ffffff','#222222','#bb2200'],(t,z)=>t.length*z))
+ assert(pages.every(p=>!p.bad))
+ const data=await scope.presentation(pages).text()
+ for(const t of ['ppt/slides/slide5.xml','<p:txBody>','荧光笔','金大中','历史模拟'])assert(data.includes(t))
+ assert(!data.includes('<p:pic>'))
+})
+test('截图与圈注分别作为图片和形状写入',async()=>{
+ const scope={Blob,TextEncoder,atob}
+ vm.runInNewContext(read('wps.js')+read('layout.js'),scope)
+ const page=scope.layout({title:'A & B',a:'甲',b:'乙',shot:{src:'data:image/jpeg;base64,/9j/2Q==',w:100,h:80},mark:{kind:'圈注',x:12,y:50,w:200}},['#ffffff','#222222','#bb2200'],(t,z)=>t.length*z)
+ const xml=await scope.presentation([page]).text()
+ for(const s of ['<p:pic>','ppt/media/shot1.jpg','r:embed="rId2"','prst="ellipse"','A &amp; B'])assert(xml.includes(s))
+})

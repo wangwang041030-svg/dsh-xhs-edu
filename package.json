@@ -1,8 +1,8 @@
 {
   "name": "dsh-xhs-edu",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
-  "description": "GitHub 项目图文工作台 · DSH",
+  "description": "GitHub 图文工作台 · 本地预览与 WPS 可编辑演示导出",
   "engines": {
     "node": ">=22",
     "dsh": "^0.2.2-rc.3"
@@ -23,7 +23,9 @@
     "test.js",
     "editor.html",
     "projects.json",
-    "sample.json"
+    "sample.json",
+    "layout.js",
+    "wps.js"
   ],
   "scripts": {
     "test": "node --test test.js"

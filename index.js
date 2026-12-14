@@ -7,6 +7,7 @@ const local=[
  ['case','我上岸|本人保研|亲测|学员|真实案例|上岸率','核对身份和样本分母，虚构示例显著标模拟，不用个案推断概率。']
 ].map(([id,pattern,action])=>({id,pattern,action,scope:'本账号编辑建议'}))
 const modes={
+ wps:'先打开 preview 地址预览、编辑，再点击整套导出 WPS · PPTX。只提供链接，不能声称已下载。',
  preview:'返回本地可编辑预览链接，交给用户打开，未导出。',
  topics:'给5个目标用户会提出的不同问题，逐条列适用年级、搜索问句、可核实证据、读完能做的动作。与旧稿比较新增信息。挑一个证据最充分的展开。',
  draft:'先给问题型和清单型标题各一，选更准确的一版。输出可编辑 Markdown，每页用 --- 分隔。首图给对象和问题，次页直接回答，再给分步例子、反例、核查清单和出处。按需合并，末尾给正文与相关话题。生成后用 audit 对完整稿件再查一次，修正后交付。',
@@ -23,9 +24,9 @@ function route(t){
 }
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[\s\u200b-\u200d]/gu,'')
 export function run({mode,text='',repo='',question='',output='',cards,scene='个人分享',previous=[]}){
- if(!Object.hasOwn(modes,mode)||!['rules','preview'].includes(mode)&&!text.trim())throw Error('请提供有效模式和主题或原稿')
+ if(!Object.hasOwn(modes,mode)||!['rules','preview','wps'].includes(mode)&&!text.trim())throw Error('请提供有效模式和主题或原稿')
  const result={scene,guide,task:modes[mode],format:route(text)}
- if(mode==='preview'){
+ if(mode==='preview'||mode==='wps'){
  const n=repo.trim().replace(/\/$/,'').split('/').pop()
  const known=JSON.parse(readFileSync(new URL('projects.json',import.meta.url)))
  const [intro,q]=Object.hasOwn(known,n)?known[n]:['','这个项目解决了什么问题？']
@@ -60,8 +61,8 @@ export function run({mode,text='',repo='',question='',output='',cards,scene='个
 }
 export function apply(ctx){
  ctx.effect(()=>ctx.tools.register({
- name:'xhs_edu',description:'GitHub 任意项目小红书图文预览 preview、选题 topics、写稿 draft、审核 audit、复盘 review、规则溯源 rules。写稿后再次调用 audit。',
- parameters:{type:'object',additionalProperties:false,required:['mode'],properties:{repo:{type:'string',description:'GitHub URL 或项目名。先读取公开简介或使用用户说明，填入 text'},question:{type:'string'},output:{type:'string',description:'仅传已脱敏的真实输出'},cards:{type:'array',items:{type:'object',required:['tag','title','a','b','foot'],properties:Object.fromEntries(['tag','title','a','b','foot'].map(k=>[k,{type:'string'}]))},description:'自定义预览页，依次为栏目、标题、两段正文、来源及模拟标记'}, mode:{type:'string',enum:Object.keys(modes)},text:{type:'string',description:'主题、全稿或统计数据，先去除隐私'},scene:{type:'string',enum:['个人分享','商业推广','广告投放']},previous:{type:'array',items:{type:'string'}}}},
+ name:'xhs_edu',description:'GitHub 任意项目小红书图文预览 preview、WPS 可编辑 PPTX 预览并手动导出 wps、选题 topics、写稿 draft、审核 audit、复盘 review、规则溯源 rules。写稿后再次调用 audit。',
+ parameters:{type:'object',additionalProperties:false,required:['mode'],properties:{repo:{type:'string',description:'GitHub URL 或项目名。先读取公开简介或使用用户说明，填入 text'},question:{type:'string'},output:{type:'string',description:'仅传已脱敏的真实输出'},cards:{type:'array',items:{type:'object',required:['tag','title','a','b','foot'],properties:{style:{type:'string',enum:['note','cover','chat']},...Object.fromEntries(['tag','title','a','b','foot'].map(k=>[k,{type:'string'}]))}},description:'自定义预览页，依次为栏目、标题、两段正文、来源及模拟标记'}, mode:{type:'string',enum:Object.keys(modes)},text:{type:'string',description:'主题、全稿或统计数据，先去除隐私'},scene:{type:'string',enum:['个人分享','商业推广','广告投放']},previous:{type:'array',items:{type:'string'}}}},
  output:{schema:{type:'object',additionalProperties:true},render:(_,r)=>[{type:'text',text:JSON.stringify(r)}]},
  isConcurrencySafe:()=>true,async execute(a){return run(a)}
  }))
